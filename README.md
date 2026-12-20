@@ -89,6 +89,20 @@ To pin a release, replace `TAG` with the tag you reviewed.
 gh extension install agrechin/gh-ff-merge --pin TAG
 ```
 
+### Use `gh pr ff-merge` as an alias
+
+After installing the extension, set up a [GitHub CLI alias](https://cli.github.com/manual/gh_alias_set)
+once per machine to run it alongside other `gh pr` commands.
+
+```sh
+gh alias set "pr ff-merge" ff-merge
+gh pr ff-merge --version
+```
+
+You can use `gh pr ff-merge` in place of `gh ff-merge` in every example below.
+Both commands preview by default. To remove just the alias, run
+`gh alias delete "pr ff-merge"`.
+
 ### Upgrade
 
 Running `gh extension install` again leaves the installed version unchanged.
