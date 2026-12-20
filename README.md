@@ -89,7 +89,23 @@ To pin a release, replace `TAG` with the tag you reviewed.
 gh extension install agrechin/gh-ff-merge --pin TAG
 ```
 
+### Upgrade
+
+Running `gh extension install` again leaves the installed version unchanged.
+Use [`gh extension upgrade`](https://cli.github.com/manual/gh_extension_upgrade) to
+update to the latest release, then check the installed version.
+
+```sh
+gh extension upgrade ff-merge
+gh ff-merge --version
+```
+
+To check for an update without installing it, run `gh extension upgrade ff-merge --dry-run`.
+
 ### Build from source
+
+<details>
+<summary>Show build instructions for Windows, macOS and Linux</summary>
 
 Use the Go version in [go.mod](go.mod).
 Clone the repository and review the code before building.
@@ -119,6 +135,8 @@ gh ff-merge --help
 With [Task](https://taskfile.dev/) installed, `task install` builds and installs
 the extension. Local installs link to this directory. Keep it in place.
 To uninstall this copy, run `gh extension remove ff-merge`.
+
+</details>
 
 ## Preview and apply
 
