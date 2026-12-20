@@ -1,0 +1,111 @@
+---
+version: 2
+
+project_name: gh-ff-merge
+dist: .build/dist
+
+force_token: github
+
+before:
+  hooks:
+    - go mod tidy -diff
+    - go vet ./...
+    - go test ./...
+
+metadata:
+  mod_timestamp: "{{ .CommitTimestamp }}"
+
+builds:
+  - id: gh-ff-merge
+    env:
+      - CGO_ENABLED=0
+    # Keep VULNERABILITY_SCAN_TARGETS in Taskfile.yaml aligned with this matrix.
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    flags:
+      - -trimpath
+    ldflags:
+      - -s
+      - -w
+      - -X main.version={{ .Version }}
+      - -X main.commit={{ .ShortCommit }}
+      - -X main.buildTime={{ .Date }}
+    main: ./cmd/gh-ff-merge
+    binary: gh-ff-merge
+
+archives:
+  # gh extension install downloads an uncompressed executable by platform suffix.
+  - id: extension
+    formats: [binary]
+    name_template: "{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}"
+
+source:
+  enabled: true
+
+sboms:
+  - id: extension
+    artifacts: binary
+    documents: ["{{ .ArtifactName }}.sbom.json"]
+  - id: source
+    artifacts: source
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot+{{ .ShortCommit }}"
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  use: github
+  groups:
+    - title: New features
+      regexp: '^feat(\(.+\))??!?:.+$'
+      order: 100
+    - title: Security updates
+      regexp: '^sec(\(.+\))??!?:.+$'
+      order: 150
+    - title: Bug fixes
+      regexp: '^(fix|refactor)(\(.+\))??!?:.+$'
+      order: 200
+    - title: Dependency updates
+      regexp: '^deps(\(.+\))??!?:.+$'
+      order: 300
+    - title: Documentation updates
+      regexp: '^docs?(\(.+\))??!?:.+$'
+      order: 400
+    - title: Build process updates
+      regexp: '^(build|ci)(\(.+\))??!?:.+$'
+      order: 400
+    - title: Other work
+      order: 9999
+  filters:
+    exclude:
+      - "^.$"
+      - '^test(\(.+\))??!?:.+$'
+
+release:
+  draft: true
+  make_latest: false
+  replace_existing_draft: true
+  name_template: "gh-ff-merge v{{ .Version }}"
+  footer: |-
+    **Full Changelog**: https://github.com/agrechin/gh-ff-merge/compare/{{ .PreviousTag }}...{{ .Tag }}
+
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - --bundle=${signature}
+      - ${artifact}
+      - --yes
+    artifacts: checksum
+    output: true

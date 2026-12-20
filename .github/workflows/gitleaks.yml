@@ -1,0 +1,23 @@
+---
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: 45 21 * * FRI
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: gitleaks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: agrechin/github-actions/.github/workflows/gitleaks.yml@3cdf0795f6f931feca3d5982edbf0765dd570eeb # v1.3.0

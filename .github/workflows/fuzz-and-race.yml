@@ -1,0 +1,54 @@
+---
+name: fuzz-and-race
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "**/*.go"
+      - go.*
+      - Taskfile.yaml
+
+permissions: {}
+
+concurrency:
+  group: fuzz-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  fuzz-and-race:
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.mod
+
+      - name: Install Task
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          version: 3.x
+          repo-token: ${{ github.token }}
+
+      - name: Restore fuzz cache
+        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+        with:
+          path: ~/.cache/go-build/fuzz
+          key: fuzz-${{ runner.os }}-${{ hashFiles('**/*_test.go') }}
+          restore-keys: |
+            fuzz-${{ runner.os }}-
+
+      - name: Run race condition tests
+        run: task test:race
+
+      - name: Run fuzz tests
+        run: task test:fuzz

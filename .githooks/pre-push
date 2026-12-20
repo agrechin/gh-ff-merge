@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run the same verification gate used by hosted CI. Install with
+# `task hooks:install`.
+exec task check

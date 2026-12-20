@@ -1,0 +1,48 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/gh-ff-merge
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+*.coverprofile
+
+# Go workspace file
+go.work
+
+# Dependency directories
+vendor/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build output (Taskfile BUILD_ROOT) and Task checksum cache
+.build/
+.task/
+
+# Logs
+*.log
+
+# Temporary files and caches
+*.tmp
+.gocache/
+.cache/
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md
